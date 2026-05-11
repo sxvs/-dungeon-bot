@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dungeon Crawler</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Particles background -->
+<canvas id="particles"></canvas>
+
+<!-- ═══════════════ LOADING ═══════════════ -->
+<div id="screen-loading" class="screen active">
+  <div class="loader-wrap">
+    <div class="loader-rune">⚔️</div>
+    <div class="loader-text">DUNGEON CRAWLER</div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════ CREATE CHARACTER ═══════════════ -->
+<div id="screen-create" class="screen">
+  <div class="screen-inner">
+    <div class="title-block">
+      <h1 class="game-title">DUNGEON<br>CRAWLER</h1>
+      <p class="game-sub">Тёмное подземелье ждёт героя</p>
+    </div>
+    <div class="input-wrap">
+      <input id="hero-name" class="hero-input" placeholder="Имя героя..." maxlength="16" autocomplete="off">
+    </div>
+    <p class="section-label">ВЫБЕРИ КЛАСС</p>
+    <div class="class-grid">
+      <div class="class-card" data-cls="Воин">
+        <div class="class-emoji">⚔️</div>
+        <div class="class-name">Воин</div>
+        <div class="class-stats">❤️ 130 &nbsp;⚔️ 13 &nbsp;🛡 9</div>
+        <div class="class-desc">Высокий HP и защита</div>
+      </div>
+      <div class="class-card" data-cls="Маг">
+        <div class="class-emoji">🔮</div>
+        <div class="class-name">Маг</div>
+        <div class="class-stats">❤️ 75 &nbsp;⚔️ 20 &nbsp;🛡 4</div>
+        <div class="class-desc">Огромный урон, хрупкий</div>
+      </div>
+      <div class="class-card" data-cls="Лучник">
+        <div class="class-emoji">🏹</div>
+        <div class="class-name">Лучник</div>
+        <div class="class-stats">❤️ 100 &nbsp;⚔️ 15 &nbsp;🛡 6</div>
+        <div class="class-desc">Шанс крита, баланс</div>
+      </div>
+    </div>
+    <button id="btn-start-game" class="btn-primary" disabled>
+      ⚔️ Начать приключение
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════ HUB ═══════════════ -->
+<div id="screen-hub" class="screen">
+  <div class="screen-inner">
+    <div class="hub-header">
+      <div class="hub-title-row">
+        <span id="hub-class-emoji" class="hub-class-icon">⚔️</span>
+        <div>
+          <div id="hub-name" class="hub-name">Герой</div>
+          <div id="hub-level" class="hub-level">Уровень 1 · Этаж 1</div>
+        </div>
+        <div id="hub-gold" class="hub-gold">💰 0</div>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">HP</span>
+        <div class="bar-wrap">
+          <div id="hub-hp-bar" class="bar hp-bar"><div class="bar-fill" style="width:100%"></div></div>
+          <span id="hub-hp-text" class="bar-text">100/100</span>
+        </div>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">XP</span>
+        <div class="bar-wrap">
+          <div id="hub-xp-bar" class="bar xp-bar"><div class="bar-fill" style="width:0%"></div></div>
+          <span id="hub-xp-text" class="bar-text">0/100</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="floor-badge" id="hub-floor-badge">
+      <span class="floor-num" id="hub-floor">1</span>
+      <span class="floor-label">ЭТАЖ</span>
+    </div>
+
+    <div class="hub-actions">
+      <button class="hub-btn explore-btn" id="btn-explore">
+        <span class="hub-btn-icon">⚔️</span>
+        <span class="hub-btn-text">Исследовать</span>
+        <span class="hub-btn-sub">Встретить врага</span>
+      </button>
+      <button class="hub-btn rest-btn" id="btn-rest">
+        <span class="hub-btn-icon">🏕</span>
+        <span class="hub-btn-text">Отдохнуть</span>
+        <span class="hub-btn-sub" id="rest-cost">Восстановить HP</span>
+      </button>
+      <button class="hub-btn inv-btn" id="btn-inventory">
+        <span class="hub-btn-icon">🎒</span>
+        <span class="hub-btn-text">Инвентарь</span>
+        <span class="hub-btn-sub" id="inv-count">0 предметов</span>
+      </button>
+      <button class="hub-btn stats-btn" id="btn-stats">
+        <span class="hub-btn-icon">📊</span>
+        <span class="hub-btn-text">Характеристики</span>
+        <span class="hub-btn-sub">ATK · DEF · Уровень</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ COMBAT ═══════════════ -->
+<div id="screen-combat" class="screen">
+  <div class="screen-inner">
+    <div class="combat-header">
+      <div id="combat-floor-badge" class="combat-floor">Этаж 1</div>
+      <div id="boss-label" class="boss-label hidden">👑 БОСС</div>
+    </div>
+
+    <div class="combat-arena">
+      <!-- Monster side -->
+      <div class="combatant monster-side" id="monster-block">
+        <div class="combatant-emoji" id="monster-emoji">👺</div>
+        <div class="combatant-name" id="monster-name">Гоблин</div>
+        <div class="hp-row">
+          <div class="bar-wrap full">
+            <div class="bar hp-bar enemy-hp"><div class="bar-fill" id="monster-hp-fill" style="width:100%"></div></div>
+          </div>
+          <span class="hp-num" id="monster-hp-text">25/25</span>
+        </div>
+      </div>
+
+      <div class="vs-badge">VS</div>
+
+      <!-- Player side -->
+      <div class="combatant player-side" id="player-block">
+        <div class="combatant-emoji" id="combat-player-emoji">⚔️</div>
+        <div class="combatant-name" id="combat-player-name">Герой</div>
+        <div class="hp-row">
+          <div class="bar-wrap full">
+            <div class="bar hp-bar player-hp"><div class="bar-fill" id="player-hp-fill" style="width:100%"></div></div>
+          </div>
+          <span class="hp-num" id="combat-player-hp-text">100/100</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Combat log -->
+    <div class="combat-log" id="combat-log">
+      <p class="log-entry">⚔️ Бой начался!</p>
+    </div>
+
+    <!-- Actions -->
+    <div class="combat-actions" id="combat-actions">
+      <button class="combat-btn attack-btn" id="btn-attack">
+        <span>⚔️</span> Атаковать
+      </button>
+      <button class="combat-btn potion-btn" id="btn-potion">
+        <span>🧪</span> Зелье
+      </button>
+      <button class="combat-btn flee-btn" id="btn-flee">
+        <span>🏃</span> Сбежать
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ INVENTORY ═══════════════ -->
+<div id="screen-inventory" class="screen">
+  <div class="screen-inner">
+    <div class="sub-header">
+      <button class="back-btn" id="btn-inv-back">◀ Назад</button>
+      <h2 class="sub-title">🎒 Инвентарь</h2>
+    </div>
+    <div class="inv-grid" id="inv-grid">
+      <p class="empty-msg">Инвентарь пуст</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ STATS ═══════════════ -->
+<div id="screen-stats" class="screen">
+  <div class="screen-inner">
+    <div class="sub-header">
+      <button class="back-btn" id="btn-stats-back">◀ Назад</button>
+      <h2 class="sub-title">📊 Характеристики</h2>
+    </div>
+    <div class="stats-card" id="stats-content">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ OVERLAY ═══════════════ -->
+<div id="overlay" class="overlay hidden">
+  <div class="overlay-box" id="overlay-box"></div>
+</div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
